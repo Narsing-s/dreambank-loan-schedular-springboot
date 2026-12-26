@@ -65,6 +65,20 @@ Notifications are independently optional:
 
 The scheduler is disabled by default. Enable only after verifying test data, database permissions and notification settings with `SCHEDULER_ENABLED=true`. The manual process endpoint can be used for controlled testing.
 
+## Twice-daily customer email notifications
+
+The GitHub Actions workflow `.github/workflows/daily-customer-emails.yml` triggers at **09:00 and 17:00 Asia/Kolkata** each day. It calls the protected Spring Boot endpoint `POST /api/notifications/daily?slot=morning|evening`. The endpoint sends an offer reminder for each ACTIVE loan offer joined to an ACTIVE customer with a non-empty email address.
+
+Before enabling delivery:
+1. Verify that every selected recipient has explicitly consented to these recurring email notifications. The current source schema does not expose a per-customer email-consent field, so do not enable bulk sending to real customers until an approved consent filter/column is available.
+2. Configure `MAIL_ENABLED=true`, `DAILY_EMAIL_ENABLED=true`, and the SMTP variables on the Spring Boot host.
+3. Add GitHub repository Actions secrets: `DREAMBANK_API_URL` (backend root URL), `DREAMBANK_ADMIN_USERNAME`, and `DREAMBANK_ADMIN_PASSWORD`.
+4. Test first with synthetic customer records and a controlled mailbox. The scheduled workflow can also be started manually from the Actions tab.
+
+Each email subject includes the India-local date, morning/evening slot and offer ID. A successful matching entry in `EMAIL_HISTORY` prevents that offer from being sent twice in the same slot. Failed sends are recorded as FAILED and can be retried on a later workflow run. The workflow is separate from the in-process scheduler because the free Render web service can sleep; GitHub Actions provides the twice-daily trigger, but scheduled workflow start times can be delayed by GitHub.
+
+The endpoint is admin-authenticated. Email delivery remains disabled by default and will not begin until the host environment variables and GitHub Actions secrets are configured. This is a demo workflow, not a production banking notification service.
+
 ## Business rules
 | Balance | Loan type | Amount | Rate | Tenure |
 |---:|---|---:|---:|---:|
