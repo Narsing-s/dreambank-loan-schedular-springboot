@@ -79,6 +79,36 @@ public class LoanRepository {
         return jdbc.query(sql.toString(), OFFER_MAPPER, parameters.toArray());
     }
 
+    public List<com.dreambank.loanscheduler.model.DailyEmailRecipient> findActiveEmailRecipients() {
+        return jdbc.query("""
+                SELECT c.CUSTOMER_ID, c.FULLNAME, c.ACCOUNTNUMBER, c.EMAIL, c.MOBILENUMBER,
+                       c.BANKNAME, c.BALANCE, o.OFFER_ID, o.CUSTOMERID, o.LOAN_TYPE,
+                       o.OFFER_AMOUNT, o.INTEREST_RATE, o.TENURE, o.STATUS, o.CREATED_AT, o.EXPIRE_DATE
+                FROM LOAN_OFFERS o
+                INNER JOIN BANK_CUSTOMER_DATA c ON c.ACCOUNTNUMBER = o.ACCOUNTNUMBER
+                WHERE o.STATUS = 'ACTIVE' AND c.STATUS = 'ACTIVE'
+                  AND c.EMAIL IS NOT NULL AND TRIM(c.EMAIL) <> ''
+                ORDER BY c.FULLNAME, o.CREATED_AT DESC
+                """, (rs, row) -> new com.dreambank.loanscheduler.model.DailyEmailRecipient(
+                CUSTOMER_MAPPER.mapRow(rs, row), OFFER_MAPPER.mapRow(rs, row)));
+    }
+
+    public boolean hasEmailAttempt(String accountNumber, String email, String subject) {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM EMAIL_HISTORY
+                WHERE ACCOUNTNUMBER = ? AND EMAIL = ? AND SUBJECT = ?
+                  AND STATUS IN ('PROCESSING', 'SENT')
+                """, Integer.class, accountNumber, email, subject);
+        return count != null && count > 0;
+    }
+
+    public void updateEmailHistoryStatus(String accountNumber, String email, String subject, String status) {
+        jdbc.update("""
+                UPDATE EMAIL_HISTORY SET STATUS = ?
+                WHERE ACCOUNTNUMBER = ? AND EMAIL = ? AND SUBJECT = ? AND STATUS = 'PROCESSING'
+                """, status, accountNumber, email, subject);
+    }
+
     public void insertEmailHistory(String emailId, String accountNumber, String email, String subject, String status) {
         jdbc.update("""
                 INSERT INTO EMAIL_HISTORY

@@ -1,0 +1,66 @@
+name: DreamBank twice-daily customer email notifications
+
+on:
+  schedule:
+    # 09:00 and 17:00 Asia/Kolkata (UTC is 03:30 and 11:30).
+    - cron: "30 3 * * *"
+    - cron: "30 11 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: Email run slot
+        required: true
+        type: choice
+        options:
+          - morning
+          - evening
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreambank-daily-customer-email-dispatch
+  cancel-in-progress: false
+
+jobs:
+  send-customer-emails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Select notification slot
+        id: slot
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          DISPATCH_SLOT: ${{ inputs.slot }}
+        shell: bash
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            SLOT="$DISPATCH_SLOT"
+          elif [[ "$SCHEDULE" == "30 3 * * *" ]]; then
+            SLOT="morning"
+          else
+            SLOT="evening"
+          fi
+          echo "value=$SLOT" >> "$GITHUB_OUTPUT"
+      - name: Validate deployment secrets
+        env:
+          API_URL: ${{ secrets.DREAMBANK_API_URL }}
+          ADMIN_USER: ${{ secrets.DREAMBANK_ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.DREAMBANK_ADMIN_PASSWORD }}
+        run: |
+          test -n "$API_URL" || (echo "Missing DREAMBANK_API_URL secret" && exit 1)
+          test -n "$ADMIN_USER" || (echo "Missing DREAMBANK_ADMIN_USERNAME secret" && exit 1)
+          test -n "$ADMIN_PASSWORD" || (echo "Missing DREAMBANK_ADMIN_PASSWORD secret" && exit 1)
+      - name: Send active-offer email notifications
+        env:
+          API_URL: ${{ secrets.DREAMBANK_API_URL }}
+          ADMIN_USER: ${{ secrets.DREAMBANK_ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.DREAMBANK_ADMIN_PASSWORD }}
+          SLOT: ${{ steps.slot.outputs.value }}
+        run: |
+          BASE="${API_URL%/}"
+          curl --fail --silent --show-error \
+            --retry 12 --retry-all-errors --retry-delay 10 --max-time 180 \
+            --user "$ADMIN_USER:$ADMIN_PASSWORD" \
+            --request POST "$BASE/api/notifications/daily?slot=$SLOT"
