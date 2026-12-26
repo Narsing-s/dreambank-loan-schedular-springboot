@@ -42,7 +42,7 @@
       try { data = JSON.parse(body); }
       catch {
         const contentType = response.headers.get("content-type") || "unknown";
-        if (/^\\s*<!doctype html|^\\s*<html/i.test(body)) {
+        if (/^\s*<!doctype html|^\s*<html/i.test(body)) {
           throw new Error("The backend returned an HTML page instead of JSON (" + response.status + "). The API URL may point to the dashboard/frontend host, or the backend route is missing. Enter the backend service root URL in Scheduler & settings.");
         }
         throw new Error("The backend returned a non-JSON response (" + contentType + ", HTTP " + response.status + "). Check the API deployment and route " + path + ".");
