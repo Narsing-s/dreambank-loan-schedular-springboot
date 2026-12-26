@@ -28,7 +28,7 @@ public class DailyEmailService {
 
     public DailyEmailService(JavaMailSender mailSender, LoanRepository repository,
                              NotificationProperties properties,
-                             @Value("\x24{app.notifications.daily-email-enabled:false}") boolean dailyEmailEnabled) {
+                             @Value("${app.notifications.daily-email-enabled:false}") boolean dailyEmailEnabled) {
         this.mailSender = mailSender;
         this.repository = repository;
         this.properties = properties;
@@ -139,7 +139,7 @@ public class DailyEmailService {
     private String escape(String value) {
         if (value == null) return "Customer";
         return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                .replace("\\"", "&quot;").replace("'", "&#39;");
+                .replace("\"", "&quot;").replace("'", "&#39;");
     }
 
     public record DailyEmailSummary(int activeOffersFound, int emailsSent, int emailsSkipped,
