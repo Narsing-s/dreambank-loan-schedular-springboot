@@ -39,7 +39,7 @@ The API listens on http://localhost:8080.
 | POST | `/api/loan-offers/process` | Manually process active customers |
 | GET | `/api/health` | Application status |
 
-Manual processing requires a valid Snowflake connection. Protect this endpoint with authentication before exposing it outside a trusted development environment.
+All endpoints under `/api/**` except `/api/health` require HTTP Basic admin authentication. Configure `ADMIN_USERNAME` and a unique `ADMIN_PASSWORD` of at least 16 characters. The API refuses to start without a valid admin password. Use HTTPS outside localhost.
 
 ## Snowflake configuration
 Required environment variables:
@@ -85,9 +85,9 @@ A responsive static dashboard is included in `web/`:
 - API connectivity indicator and configurable Spring Boot API base URL.
 - Manual processing control with a confirmation prompt and processing summary.
 
-Open `web/index.html` locally, or deploy the `web` directory as a Vercel static site (the root `vercel.json` sets `web` as the output directory). Set the dashboard API URL to the deployed Spring Boot service. The backend allows local development origins and `https://*.vercel.app` by default; override with `APP_CORS_ALLOWED_ORIGIN_PATTERNS`.
+Deploy the dashboard to GitHub Pages using `.github/workflows/deploy-dashboard.yml` (enable Settings > Pages > Build and deployment > GitHub Actions). The dashboard URL is `https://narsing-s.github.io/dreambank-loan-schedular-springboot/`. It includes an admin sign-in form and keeps credentials in tab memory only. Set the API URL to the deployed Spring Boot service. The backend CORS default allows `https://narsing-s.github.io`; override with `APP_CORS_ALLOWED_ORIGIN_PATTERNS`.
 
-**Security gate before public use:** the current API endpoints do not yet implement authentication. Do not expose the backend to the public internet or connect real customer data until authentication/authorization, rate limiting, audit logging, and production secrets management are implemented. The dashboard's manual processing button writes to Snowflake.
+**Security note:** the first admin access gate is now implemented with stateless HTTP Basic authentication and BCrypt password hashing. This is suitable for a restricted demo, not banking-grade production identity. Before real customer data, add MFA/SSO, rate limiting, audit trails, monitoring, database least-privilege credentials and a security review. The dashboard's manual processing button writes to Snowflake.
 
 ## Hosting and availability
-The dashboard can be served as a free static site, but the Spring Boot API must run on a separate always-on compute service. Free backend instances commonly sleep when idle and are not suitable for an always-available production API. Keep `SCHEDULER_ENABLED=false` until deployment, database access, authentication and notification behavior are validated.
+The dashboard can be hosted free on GitHub Pages. The Spring Boot API has a Render Free Docker blueprint (`render.yaml`); Render free services sleep after 15 minutes without inbound traffic and may take about a minute to wake. This is for testing/demo only, not guaranteed 24/7 service. Keep `SCHEDULER_ENABLED=false` and notifications disabled until Snowflake access, customer test data and notification behavior are validated. See [Free hosting deployment](docs/FREE-HOSTING-DEPLOYMENT.md).
