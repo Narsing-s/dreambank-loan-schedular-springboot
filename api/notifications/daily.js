@@ -34,7 +34,7 @@ module.exports = async function handler(req, res) {
       WHERE o.STATUS = 'ACTIVE'
         AND c.STATUS = 'ACTIVE'
         AND COALESCE(c.EMAIL, '') <> ''
-        AND UPPER(COALESCE(c.EMAIL_CONSENT, 'N')) IN ('Y', 'YES', 'TRUE')
+        AND COALESCE(TRY_TO_BOOLEAN(TO_VARCHAR(c.EMAIL_CONSENT)), FALSE) = TRUE
       ORDER BY o.CREATED_AT DESC
     `);
   } catch (error) {
