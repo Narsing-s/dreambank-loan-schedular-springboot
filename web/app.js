@@ -74,7 +74,7 @@
     $("processResult").textContent = "";
     try {
       const result = await request("/api/loan-offers/process", {method:"POST"});
-      $("processResult").textContent = "Completed — customers: " + result.customersProcessed + ", created: " + result.offersCreated + ", skipped: " + result.offersSkipped + ", failed: " + result.failures;
+      $("processResult").textContent = "Completed — customers: " + result.customersRead + ", created: " + result.offersCreated + ", skipped: " + result.existingOffersSkipped + ", failed: " + result.failed;
       await loadOffers();
     } catch (error) {
       $("processResult").textContent = "Processing failed: " + error.message;
