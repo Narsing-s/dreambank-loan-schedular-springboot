@@ -21,7 +21,7 @@
     const response = await fetch(baseUrl() + path, { ...options, headers });
     if (!response.ok) {
       const detail = await response.text();
-      throw new Error("HTTP " + response.status + (response.status === 401 ? " — admin sign-in required or credentials invalid." : detail ? ": " + detail.slice(0,180) : ""));
+      let message = detail; try { const parsed = JSON.parse(detail); message = parsed.error || detail; } catch {} throw new Error("HTTP " + response.status + (message ? " — " + message.slice(0,180) : ""));
     }
     return response.status === 204 ? null : response.json();
   };
