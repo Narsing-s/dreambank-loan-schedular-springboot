@@ -4,7 +4,16 @@
   $("apiBase").value = savedBase.replace(/\/$/, "");
   let authorization = "";
 
-  const baseUrl = () => $("apiBase").value.trim().replace(/\/$/, "");
+  const baseUrl = () => {
+    const raw = $("apiBase").value.trim();
+    if (!raw) throw new Error("Backend API URL is not configured. Open Scheduler & settings and enter your deployed backend root URL (not the dashboard URL).");
+    let parsed;
+    try { parsed = new URL(raw); } catch { throw new Error("Invalid API URL. Enter a complete URL such as https://your-backend.onrender.com."); }
+    if (!["https:", "http:"].includes(parsed.protocol)) throw new Error("API URL must start with https:// (http:// is allowed only for local development).");
+    if (parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error("Enter only the backend base URL without credentials, query parameters or a fragment.");
+    if (parsed.pathname !== "/" && parsed.pathname !== "") throw new Error("Enter the backend root URL only; do not add /api or an endpoint path.");
+    return parsed.origin;
+  };
   const setConnection = (state, label) => {
     const pill = $("connectionPill");
     pill.className = "status-pill " + state;
@@ -16,14 +25,35 @@
   };
   const safe = (value) => String(value ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const request = async (path, options = {}) => {
-    const headers = {"Content-Type":"application/json", ...(options.headers || {})};
+    const url = baseUrl() + path;
+    const headers = {"Accept":"application/json", ...(options.headers || {})};
+    if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
     if (authorization) headers.Authorization = authorization;
-    const response = await fetch(baseUrl() + path, { ...options, headers, cache: "no-store" });
-    if (!response.ok) {
-      const detail = await response.text();
-      let message = detail; try { const parsed = JSON.parse(detail); message = parsed.error || detail; } catch {} throw new Error("HTTP " + response.status + (message ? " — " + message.slice(0,180) : ""));
+    let response;
+    try {
+      response = await fetch(url, { ...options, headers, cache: "no-store" });
+    } catch (error) {
+      if (error instanceof TypeError) throw new Error("Cannot reach the backend at " + url + ". Check that the API is deployed, the URL is correct, and backend CORS allows this dashboard origin.");
+      throw error;
     }
-    return response.status === 204 ? null : response.json();
+    const body = response.status === 204 ? "" : await response.text();
+    let data = null;
+    if (body) {
+      try { data = JSON.parse(body); }
+      catch {
+        const contentType = response.headers.get("content-type") || "unknown";
+        if (/^\s*<!doctype html|^\s*<html/i.test(body)) {
+          throw new Error("The backend returned an HTML page instead of JSON (" + response.status + "). The API URL may point to the dashboard/frontend host, or the backend route is missing. Enter the backend service root URL in Scheduler & settings.");
+        }
+        throw new Error("The backend returned a non-JSON response (" + contentType + ", HTTP " + response.status + "). Check the API deployment and route " + path + ".");
+      }
+    }
+    if (!response.ok) {
+      const message = data && (data.error || data.message) ? (data.error || data.message) : "Request failed";
+      throw new Error("HTTP " + response.status + " — " + String(message).slice(0, 220));
+    }
+    if (body && (!data || typeof data !== "object")) throw new Error("The backend returned an unexpected JSON response for " + path + ".");
+    return data;
   };
 
   async function loadOffers() {
@@ -89,14 +119,30 @@
   }
 
   $("saveApiBtn").addEventListener("click", () => {
-    if (!baseUrl()) return alert("Enter the API URL.");
-    localStorage.setItem("dreambankApiBase", baseUrl());
-    refresh();
+    try {
+      const api = baseUrl();
+      localStorage.setItem("dreambankApiBase", api);
+      $("apiBase").value = api;
+      $("processResult").textContent = "Backend URL saved. Checking API connectivity…";
+      refresh();
+    } catch (error) {
+      $("processResult").textContent = error.message;
+      setConnection("offline", "API URL required");
+    }
   });
   $("loginBtn").addEventListener("click", async () => {
     const username = $("adminUser").value.trim();
     const password = $("adminPassword").value;
-    if (!username || !password || !baseUrl()) return alert("Enter the API URL, admin username and password.");
+    if (!username || !password) return alert("Enter the admin username and password.");
+    let api;
+    try { api = baseUrl(); }
+    catch (error) {
+      $("processResult").textContent = "Sign-in failed: " + error.message;
+      setConnection("offline", "API URL required");
+      return;
+    }
+    $("apiBase").value = api;
+    localStorage.setItem("dreambankApiBase", api);
     const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(username + ":" + password)));
     authorization = "Basic " + encoded;
     $("loginBtn").disabled = true;
