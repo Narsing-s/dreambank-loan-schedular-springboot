@@ -32,6 +32,8 @@ services:
         value: "false"
       - key: MAIL_ENABLED
         value: "false"
+      - key: DAILY_EMAIL_ENABLED
+        value: "false"
       - key: SNS_ENABLED
         value: "false"
       - key: WHATSAPP_ENABLED
