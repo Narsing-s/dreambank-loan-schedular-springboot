@@ -99,10 +99,11 @@
     $("loginBtn").disabled = true;
     $("loginBtn").textContent = "Signing in…";
     try {
-      await Promise.all([loadOffers(), loadCustomers()]);
+      await loadOffers();
       $("adminPassword").value = "";
       setConnection("online", "API connected · admin signed in");
       $("processResult").textContent = "Admin authentication successful.";
+      loadCustomers().catch(error => { $("customerMessage").textContent = "Customer records unavailable: " + error.message; });
     } catch (error) {
       authorization = "";
       $("processResult").textContent = "Sign-in failed: " + error.message;
