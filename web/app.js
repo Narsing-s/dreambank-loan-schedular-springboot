@@ -38,10 +38,10 @@
     $("activeOffers").textContent = offers.filter(x => String(x.status).toUpperCase() === "ACTIVE").length;
     $("homeLoans").textContent = offers.filter(x => String(x.loanType).toUpperCase().includes("HOME")).length;
     $("otherLoans").textContent = offers.filter(x => !String(x.loanType).toUpperCase().includes("HOME")).length;
-    $("offersBody").innerHTML = offers.length ? offers.slice(0,50).map(o => {
+    $("offersBody").innerHTML = offers.length ? offers.map(o => {
       const active = String(o.status).toUpperCase() === "ACTIVE";
       return "<tr><td>" + safe(o.offerId) + "</td><td>" + safe(o.accountNumber) + "</td><td>" + safe(o.loanType) + "</td><td>" + money(o.offerAmount) + "</td><td>" + safe(o.interestRate) + "%</td><td><span class=\"tag " + (active ? "" : "inactive") + "\">" + safe(o.status) + "</span></td></tr>";
-    }).join("") : '<tr><td colspan="6" class="empty">No offers found for these filters.</td></tr>';
+    }).join("") : '<tr><td colspan="10" class="empty">No offers found for these filters.</td></tr>';
     $("tableMessage").textContent = offers.length > 50 ? "Showing 50 of " + offers.length + " offers." : "Showing " + offers.length + " offer(s).";
     $("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
   }
@@ -80,7 +80,7 @@
     } catch (error) {
       setConnection("offline", "API unavailable");
       $("tableMessage").textContent = error.message + " — check API URL, CORS and backend status.";
-      $("offersBody").innerHTML = '<tr><td colspan="6" class="empty">Could not load data. Check API connection.</td></tr>';
+      $("offersBody").innerHTML = '<tr><td colspan="10" class="empty">Could not load data. Check API connection.</td></tr>';
       ["totalOffers","activeOffers","homeLoans","otherLoans"].forEach(id => $(id).textContent = "—");
     }
   }
@@ -115,7 +115,7 @@
   $("logoutBtn").addEventListener("click", () => {
     authorization = "";
     $("adminPassword").value = "";
-    $("offersBody").innerHTML = '<tr><td colspan="6" class="empty">Sign in to view loan offers.</td></tr>';
+    $("offersBody").innerHTML = '<tr><td colspan="10" class="empty">Sign in to view loan offers.</td></tr>';
     ["totalOffers","activeOffers","homeLoans","otherLoans"].forEach(id => $(id).textContent = "—");
     $("processResult").textContent = "Signed out. Admin credentials cleared from this tab.";
     $("resendResult").textContent = "";
