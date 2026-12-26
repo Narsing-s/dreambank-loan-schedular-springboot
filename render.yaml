@@ -34,6 +34,18 @@ services:
         value: "false"
       - key: DAILY_EMAIL_ENABLED
         value: "false"
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "465"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: DAILY_EMAIL_ENABLED
+        value: "false"
       - key: SNS_ENABLED
         value: "false"
       - key: WHATSAPP_ENABLED
