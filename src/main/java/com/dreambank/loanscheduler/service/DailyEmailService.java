@@ -55,11 +55,19 @@ public class DailyEmailService {
             var offer = recipient.offer();
             String subject = "DreamBank | Active loan offer update | " + today + " | "
                     + normalizedSlot + " | " + offer.offerId();
+            boolean smtpAccepted = false;
+            boolean historyClaimed = false;
             try {
-                if (repository.hasSentEmail(customer.accountNumber(), customer.email(), subject)) {
+                if (repository.hasEmailAttempt(customer.accountNumber(), customer.email(), subject)) {
                     skipped++;
                     continue;
                 }
+                // Claim the slot before sending. PROCESSING is treated as already attempted,
+                // preventing duplicate messages if the process stops after SMTP accepts the email.
+                repository.insertEmailHistory(UUID.randomUUID().toString(), customer.accountNumber(),
+                        customer.email(), subject, "PROCESSING");
+                historyClaimed = true;
+
                 MimeMessage message = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
                 helper.setFrom(properties.mailFrom());
@@ -67,19 +75,27 @@ public class DailyEmailService {
                 helper.setSubject(subject);
                 helper.setText(textBody(customer.fullName(), offer), htmlBody(customer.fullName(), offer));
                 mailSender.send(message);
-                repository.insertEmailHistory(UUID.randomUUID().toString(), customer.accountNumber(),
-                        customer.email(), subject, "SENT");
+                smtpAccepted = true;
+                repository.updateEmailHistoryStatus(customer.accountNumber(), customer.email(), subject, "SENT");
                 sent++;
             } catch (Exception ex) {
                 failed++;
                 log.error("Daily email failed for offer {} and customer {}: {}", offer.offerId(),
                         customer.customerId(), ex.getMessage());
-                try {
-                    repository.insertEmailHistory(UUID.randomUUID().toString(), customer.accountNumber(),
-                            customer.email(), subject, "FAILED");
-                } catch (Exception historyError) {
-                    log.error("Could not record daily email failure for offer {}: {}", offer.offerId(),
-                            historyError.getMessage());
+                if (historyClaimed && !smtpAccepted) {
+                    try {
+                        repository.updateEmailHistoryStatus(customer.accountNumber(), customer.email(), subject, "FAILED");
+                    } catch (Exception historyError) {
+                        log.error("Could not update daily email failure for offer {}: {}", offer.offerId(),
+                                historyError.getMessage());
+                    }
+                } else if (!historyClaimed) {
+                    log.error("Could not claim email-history slot for offer {}; no email was sent", offer.offerId());
+                } else {
+                    // SMTP accepted the message but the SENT history update failed. Leave PROCESSING
+                    // so the next run will not send a duplicate.
+                    log.error("Email accepted by SMTP but history update failed for offer {}; manual review required",
+                            offer.offerId());
                 }
             }
         }
