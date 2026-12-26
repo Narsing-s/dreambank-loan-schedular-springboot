@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
       SELECT OFFER_ID AS "offerId", ACCOUNTNUMBER AS "accountNumber", CUSTOMERID AS "customerId",
              LOAN_TYPE AS "loanType", OFFER_AMOUNT AS "offerAmount", INTEREST_RATE AS "interestRate",
              TENURE AS "tenure", STATUS AS "status", CREATED_AT AS "createdAt", EXPIRE_DATE AS "expireDate"
-      FROM LOAN_OFFERS${where} ORDER BY CREATED_AT DESC LIMIT 500
+      FROM LOAN_OFFERS${where} ORDER BY CREATED_AT DESC
     `, binds);
     return res.status(200).json(rows);
   } catch (error) {
