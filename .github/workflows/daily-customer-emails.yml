@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: dreambank-daily-customer-email-dispatch
+  cancel-in-progress: false
+
 jobs:
   send-customer-emails:
     runs-on: ubuntu-latest
