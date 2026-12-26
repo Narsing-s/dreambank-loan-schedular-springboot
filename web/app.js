@@ -40,7 +40,7 @@
     $("otherLoans").textContent = offers.filter(x => !String(x.loanType).toUpperCase().includes("HOME")).length;
     $("offersBody").innerHTML = offers.length ? offers.slice(0,50).map(o => {
       const active = String(o.status).toUpperCase() === "ACTIVE";
-      return "<tr><td>" + safe(o.offerId) + "</td><td>" + safe(o.accountNumber) + "</td><td>" + safe(o.loanType) + "</td><td>" + money(o.offerAmount) + "</td><td>" + safe(o.interestRate) + "%</td><td><span class=\\"tag " + (active ? "" : "inactive") + "\\">" + safe(o.status) + "</span></td></tr>";
+      return "<tr><td>" + safe(o.offerId) + "</td><td>" + safe(o.accountNumber) + "</td><td>" + safe(o.loanType) + "</td><td>" + money(o.offerAmount) + "</td><td>" + safe(o.interestRate) + "%</td><td><span class=\"tag " + (active ? "" : "inactive") + "\">" + safe(o.status) + "</span></td></tr>";
     }).join("") : '<tr><td colspan="6" class="empty">No offers found for these filters.</td></tr>';
     $("tableMessage").textContent = offers.length > 50 ? "Showing 50 of " + offers.length + " offers." : "Showing " + offers.length + " offer(s).";
     $("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
