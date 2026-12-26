@@ -13,6 +13,7 @@
       <a class="brand" href="#"><span class="brand-mark">D</span><span><strong>DreamBank</strong><small>LOAN OPERATIONS</small></span></a>
       <div class="nav-label">WORKSPACE</div>
       <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#customers"><span>♙</span> Customers</a>
       <a class="nav-item" href="#offers"><span>▤</span> Loan offers</a>
       <div class="sidebar-bottom">
         <div class="secure-note"><span class="pulse"></span><div><b>Operations console</b><small>Connect your API</small></div></div>
@@ -39,6 +40,14 @@
         <article class="metric-card"><div class="metric-top"><span>Car & personal</span><span class="metric-icon violet">↗</span></div><strong id="otherLoans">—</strong><small>Other loan categories</small></article>
       </section>
 
+
+      <section class="panel customer-panel" id="customers">
+        <div class="panel-head"><div><p class="eyebrow">CUSTOMER DATABASE</p><h2>Customer records <span id="customerCount" class="muted">—</span></h2></div><button id="loadCustomersBtn" class="text-btn">Refresh customers ↻</button></div>
+        <p class="table-message">Live records from BANK_CUSTOMER_DATA in Snowflake. No sample or placeholder customers are added.</p>
+        <div class="filters"><input id="customerSearch" type="search" placeholder="Search name, customer ID, account, email or mobile"><select id="customerStatusFilter"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select><button id="customerFilterBtn" class="secondary-btn">Apply</button></div>
+        <div class="table-wrap"><table><thead><tr><th>CUSTOMER ID</th><th>FULL NAME</th><th>ACCOUNT NUMBER</th><th>EMAIL</th><th>MOBILE</th><th>BANK</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody id="customersBody"><tr><td colspan="8" class="empty">Sign in to view customer records.</td></tr></tbody></table></div>
+        <div id="customerMessage" class="table-message">Customer data loads after admin sign-in.</div>
+      </section>
       <section class="content-grid">
         <article class="panel" id="offers">
           <div class="panel-head"><div><p class="eyebrow">PORTFOLIO</p><h2>Recent loan offers</h2></div><button id="loadOffersBtn" class="text-btn">Refresh list ↻</button></div>
