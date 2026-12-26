@@ -1,0 +1,80 @@
+package com.dreambank.loanscheduler.repository;
+
+import com.dreambank.loanscheduler.model.Customer;
+import com.dreambank.loanscheduler.model.LoanOffer;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class LoanRepository {
+    private final JdbcTemplate jdbc;
+
+    public LoanRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    private static final RowMapper<Customer> CUSTOMER_MAPPER = (rs, row) -> new Customer(
+            rs.getLong("CUSTOMER_ID"), rs.getString("FULLNAME"), rs.getString("ACCOUNTNUMBER"),
+            rs.getString("EMAIL"), rs.getString("MOBILENUMBER"), rs.getString("BANKNAME"),
+            rs.getBigDecimal("BALANCE") == null ? BigDecimal.ZERO : rs.getBigDecimal("BALANCE"));
+
+    private static final RowMapper<LoanOffer> OFFER_MAPPER = (rs, row) -> new LoanOffer(
+            rs.getString("OFFER_ID"), rs.getString("ACCOUNTNUMBER"), rs.getLong("CUSTOMERID"),
+            null, null, null, null, rs.getString("LOAN_TYPE"), rs.getBigDecimal("OFFER_AMOUNT"),
+            rs.getBigDecimal("INTEREST_RATE"), rs.getInt("TENURE"), rs.getString("STATUS"),
+            rs.getTimestamp("CREATED_AT") == null ? null : rs.getTimestamp("CREATED_AT").toLocalDateTime(),
+            rs.getTimestamp("EXPIRE_DATE") == null ? null : rs.getTimestamp("EXPIRE_DATE").toLocalDateTime());
+
+    public List<Customer> findActiveCustomers() {
+        return jdbc.query("""
+                SELECT CUSTOMER_ID, FULLNAME, ACCOUNTNUMBER, EMAIL, MOBILENUMBER, BANKNAME, BALANCE
+                FROM BANK_CUSTOMER_DATA WHERE STATUS = 'ACTIVE'
+                """, CUSTOMER_MAPPER);
+    }
+
+    public Optional<LoanOffer> findActiveOffer(String accountNumber, String loanType) {
+        return jdbc.query("""
+                SELECT OFFER_ID, ACCOUNTNUMBER, CUSTOMERID, LOAN_TYPE, OFFER_AMOUNT,
+                       INTEREST_RATE, TENURE, STATUS, CREATED_AT, EXPIRE_DATE
+                FROM LOAN_OFFERS
+                WHERE ACCOUNTNUMBER = ? AND LOAN_TYPE = ? AND STATUS = 'ACTIVE'
+                QUALIFY ROW_NUMBER() OVER (ORDER BY CREATED_AT DESC) = 1
+                """, OFFER_MAPPER, accountNumber, loanType).stream().findFirst();
+    }
+
+    public void insertOffer(LoanOffer offer) {
+        jdbc.update("""
+                INSERT INTO LOAN_OFFERS
+                (OFFER_ID, ACCOUNTNUMBER, CUSTOMERID, LOAN_TYPE, OFFER_AMOUNT, INTEREST_RATE,
+                 TENURE, STATUS, CREATED_AT, EXPIRE_DATE)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', CURRENT_TIMESTAMP(),
+                        DATEADD(MONTH, 1, CURRENT_TIMESTAMP()))
+                """, offer.offerId(), offer.accountNumber(), offer.customerId(), offer.loanType(),
+                offer.offerAmount(), offer.interestRate(), offer.tenure());
+    }
+
+    public List<LoanOffer> findOffers(String accountNumber, String status) {
+        String sql = """
+                SELECT OFFER_ID, ACCOUNTNUMBER, CUSTOMERID, LOAN_TYPE, OFFER_AMOUNT,
+                       INTEREST_RATE, TENURE, STATUS, CREATED_AT, EXPIRE_DATE
+                FROM LOAN_OFFERS WHERE (? IS NULL OR ACCOUNTNUMBER = ?)
+                  AND (? IS NULL OR STATUS = ?) ORDER BY CREATED_AT DESC
+                """;
+        return jdbc.query(sql, OFFER_MAPPER, accountNumber, accountNumber, status, status);
+    }
+
+    public void insertEmailHistory(String emailId, String accountNumber, String email, String subject, String status) {
+        jdbc.update("""
+                INSERT INTO EMAIL_HISTORY
+                (EMAIL_ID, ACCOUNTNUMBER, EMAIL, SUBJECT, STATUS, CREATED_AT)
+                VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP())
+                """, emailId, accountNumber, email, subject, status);
+    }
+}
