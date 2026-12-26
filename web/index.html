@@ -15,7 +15,7 @@
       <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
       <a class="nav-item" href="#offers"><span>▤</span> Loan offers</a>
       <div class="sidebar-bottom">
-        <div class="secure-note"><span class="pulse"></span><div><b>Operations console</b><small>Connect your Spring Boot API</small></div></div>
+        <div class="secure-note"><span class="pulse"></span><div><b>Operations console</b><small>Connect your API</small></div></div>
         <span class="version">DREAMBANK • SPRING BOOT</span>
       </div>
     </aside>
@@ -48,8 +48,8 @@
         </article>
 
         <aside class="right-column">
-          <article class="panel process-panel"><p class="eyebrow">SCHEDULER CONTROL</p><h2>Run processing</h2><p>Manually check active customers, evaluate eligibility and create missing offers.</p><button id="processBtn" class="primary-btn">▶ &nbsp; Process active customers</button><p class="warning-note">This action writes offers to Snowflake. Use only with verified test data.</p><div id="processResult" class="process-result" aria-live="polite"></div></article>
-          <article class="panel connection-panel"><div class="panel-head"><div><p class="eyebrow">CONFIGURATION</p><h2>API connection</h2></div><span class="small-lock">⌁</span></div><label for="apiBase">Spring Boot API URL</label><input id="apiBase" type="url" placeholder="https://your-api-host.onrender.com"><button id="saveApiBtn" class="secondary-btn full">Save API URL</button><label for="adminUser">Admin username</label><input id="adminUser" type="text" autocomplete="username" value="admin"><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter your admin password"><button id="loginBtn" class="primary-btn full">Sign in securely</button><small class="hint">Credentials stay in this browser tab memory only and are sent over HTTPS to the protected API. Sign out or close the tab to clear the session.</small></article>
+          <article class="panel process-panel"><p class="eyebrow">SCHEDULER CONTROL</p><h2>Run processing</h2><p>Check active customers and create missing offers. Each newly created offer automatically triggers an email when email delivery is configured. Existing offers are not emailed again.</p><button id="processBtn" class="primary-btn">▶ &nbsp; Process active customers</button><p class="warning-note">This writes offers to Snowflake and may email customers. Use only synthetic data or recipients who have consented to these notifications.</p><div id="processResult" class="process-result" aria-live="polite"></div></article>
+          <article class="panel connection-panel"><div class="panel-head"><div><p class="eyebrow">CONFIGURATION</p><h2>API connection</h2></div><span class="small-lock">⌁</span></div><label for="apiBase">API URL</label><input id="apiBase" type="url" placeholder="https://your-api-host.vercel.app"><button id="saveApiBtn" class="secondary-btn full">Save API URL</button><label for="adminUser">Admin username</label><input id="adminUser" type="text" autocomplete="username" value="admin"><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter your admin password"><button id="loginBtn" class="primary-btn full">Sign in securely</button><small class="hint">Credentials stay in this browser tab memory only and are sent over HTTPS to the protected API. Sign out or close the tab to clear the session.</small></article>
         </aside>
       </section>
       <footer>DreamBank Loan Scheduler <span>•</span> Operations dashboard <span>•</span> Use synthetic customer data for testing</footer>
