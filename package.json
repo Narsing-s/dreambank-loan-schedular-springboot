@@ -1,0 +1,9 @@
+{
+  "name": "dreambank-loan-scheduler-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "snowflake-sdk": "^2.3.3" }
+}
