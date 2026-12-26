@@ -2,12 +2,12 @@
 
 ## Architecture
 
-- Dashboard: Vercel Hobby static deployment from the repository's `web/` assets (root `vercel.json` publishes `web`).
+- Dashboard: GitHub Pages static deployment from the repository's `web/` directory.
 - API: Render Free Docker web service using `Dockerfile` and `render.yaml`.
 - Database: existing Snowflake account/database. No database secrets are committed.
 - Render Free services spin down after 15 minutes without inbound traffic and may take about a minute to wake. This is a demo/test deployment, not an always-on production service.
 
-## 1. Deploy the dashboard on Vercel
+## 1. Enable the dashboard on GitHub Pages
 
 1. Sign in to Vercel and import `Narsing-s/dreambank-loan-schedular-springboot`.
 2. Use the repository root as the project root. Framework preset: Other.
@@ -31,7 +31,7 @@ Do not paste secrets into GitHub, this chat, the Render YAML, or the frontend.
 
 ## 3. Configure dashboard
 
-1. Open the Vercel dashboard URL.
+1. Open `https://narsing-s.github.io/dreambank-loan-schedular-springboot/`.
 2. Enter the Render API URL in **Spring Boot API URL** and save it.
 3. Sign in using username `admin` and the password configured in Render.
 4. Verify offer retrieval before using the processing action.
@@ -40,7 +40,7 @@ The frontend keeps Basic Auth credentials in JavaScript memory for the current t
 
 ## 4. Configure CORS
 
-The default `APP_CORS_ALLOWED_ORIGIN_PATTERNS` accepts HTTPS Vercel subdomains. After the dashboard is deployed, tighten this Render environment variable to the exact dashboard origin, for example `https://your-project.vercel.app`, then redeploy the API.
+The default `APP_CORS_ALLOWED_ORIGIN_PATTERNS` is set to `https://narsing-s.github.io`. If you use another dashboard origin, set this Render environment variable to that exact origin and redeploy the API.
 
 ## Security and operational constraints
 
