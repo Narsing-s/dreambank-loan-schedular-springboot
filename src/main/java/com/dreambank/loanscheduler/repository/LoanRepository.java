@@ -82,7 +82,6 @@ public class LoanRepository {
     public void insertEmailHistory(String emailId, String accountNumber, String email, String subject, String status) {
         jdbc.update("""
                 INSERT INTO EMAIL_HISTORY
-                (EMAIL_ID, ACCOUNTNUMBER, EMAIL, SUBJECT, STATUS, CREATED_AT)
                 VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP())
                 """, emailId, accountNumber, email, subject, status);
     }
