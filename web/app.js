@@ -40,7 +40,7 @@
     $("otherLoans").textContent = offers.filter(x => !String(x.loanType).toUpperCase().includes("HOME")).length;
     $("offersBody").innerHTML = offers.length ? offers.slice(0,50).map(o => {
       const active = String(o.status).toUpperCase() === "ACTIVE";
-      return "<tr><td>" + safe(o.offerId) + "</td><td>" + safe(o.accountNumber) + "</td><td>" + safe(o.loanType) + "</td><td>" + money(o.offerAmount) + "</td><td>" + safe(o.interestRate) + "%</td><td><span class=\"tag " + (active ? "" : "inactive") + "\">" + safe(o.status) + "</span></td></tr>";
+      return "<tr><td>" + safe(o.offerId) + "</td><td>" + safe(o.accountNumber) + "</td><td>" + safe(o.loanType) + "</td><td>" + money(o.offerAmount) + "</td><td>" + safe(o.interestRate) + "%</td><td><span class=\\"tag " + (active ? "" : "inactive") + "\\">" + safe(o.status) + "</span></td></tr>";
     }).join("") : '<tr><td colspan="6" class="empty">No offers found for these filters.</td></tr>';
     $("tableMessage").textContent = offers.length > 50 ? "Showing 50 of " + offers.length + " offers." : "Showing " + offers.length + " offer(s).";
     $("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
@@ -66,7 +66,7 @@
   }
 
   $("saveApiBtn").addEventListener("click", () => {
-    if (!baseUrl()) return alert("Enter your Spring Boot API URL.");
+    if (!baseUrl()) return alert("Enter the API URL.");
     localStorage.setItem("dreambankApiBase", baseUrl());
     refresh();
   });
@@ -106,14 +106,18 @@
   $("accountFilter").addEventListener("keydown", e => { if (e.key === "Enter") loadOffers().catch(err => $("tableMessage").textContent = err.message); });
   $("processBtn").addEventListener("click", async () => {
     if (!authorization) return alert("Please sign in as admin first.");
-    if (!confirm("Run loan processing now? This can create records in Snowflake.")) return;
+    if (!confirm("Run loan processing now? Newly created offers will trigger automatic email notifications if email is enabled.")) return;
     const button = $("processBtn");
     button.disabled = true;
     button.textContent = "Processing…";
     $("processResult").textContent = "";
     try {
       const result = await request("/api/loan-offers/process", {method:"POST"});
-      $("processResult").textContent = "Completed — customers: " + result.customersRead + ", created: " + result.offersCreated + ", skipped: " + result.existingOffersSkipped + ", failed: " + result.failed;
+      const mailState = result.emailMode === "automatic" ? "automatic" : "disabled — configure Resend in Vercel";
+      $("processResult").textContent = "Completed — customers: " + result.customersRead +
+        ", offers created: " + result.offersCreated + ", existing offers skipped: " + result.existingOffersSkipped +
+        ", processing failed: " + result.failed + ". Email (" + mailState + "): sent " + result.emailsSent +
+        ", failed " + result.emailsFailed + ", skipped " + result.emailsSkipped + ".";
       await loadOffers();
     } catch (error) {
       $("processResult").textContent = "Processing failed: " + error.message;
