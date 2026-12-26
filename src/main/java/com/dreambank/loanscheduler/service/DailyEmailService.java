@@ -2,6 +2,7 @@ package com.dreambank.loanscheduler.service;
 
 import com.dreambank.loanscheduler.config.NotificationProperties;
 import com.dreambank.loanscheduler.model.DailyEmailRecipient;
+import com.dreambank.loanscheduler.model.LoanOffer;
 import com.dreambank.loanscheduler.repository.LoanRepository;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
@@ -27,7 +28,7 @@ public class DailyEmailService {
 
     public DailyEmailService(JavaMailSender mailSender, LoanRepository repository,
                              NotificationProperties properties,
-                             @Value("\u0024{app.notifications.daily-email-enabled:false}") boolean dailyEmailEnabled) {
+                             @Value("\x24{app.notifications.daily-email-enabled:false}") boolean dailyEmailEnabled) {
         this.mailSender = mailSender;
         this.repository = repository;
         this.properties = properties;
@@ -64,7 +65,7 @@ public class DailyEmailService {
                 helper.setFrom(properties.mailFrom());
                 helper.setTo(customer.email());
                 helper.setSubject(subject);
-                helper.setText(textBody(customer.fullName(), offer), htmlBody(customer.fullName(), offer), true);
+                helper.setText(textBody(customer.fullName(), offer), htmlBody(customer.fullName(), offer));
                 mailSender.send(message);
                 repository.insertEmailHistory(UUID.randomUUID().toString(), customer.accountNumber(),
                         customer.email(), subject, "SENT");
@@ -87,7 +88,7 @@ public class DailyEmailService {
         return new DailyEmailSummary(found, sent, skipped, failed, "enabled");
     }
 
-    private String htmlBody(String name, com.dreambank.loanscheduler.model.LoanOffer offer) {
+    private String htmlBody(String name, LoanOffer offer) {
         return """
                 <!doctype html><html><body style="font-family:Arial,sans-serif;background:#eef3f8;padding:24px;color:#172033">
                 <div style="max-width:620px;margin:auto;background:#fff;padding:28px;border-radius:14px">
@@ -104,18 +105,18 @@ public class DailyEmailService {
                 offer.interestRate(), offer.tenure(), lastFour(offer.accountNumber()));
     }
 
-    private String textBody(String name, com.dreambank.loanscheduler.model.LoanOffer offer) {
-        return "DreamBank — Your loan offer update\\n\\nDear " + (StringUtils.hasText(name) ? name : "Customer")
-                + ",\\nAn indicative offer is currently available for review.\\nOffer reference: " + offer.offerId()
-                + "\\nLoan type: " + offer.loanType() + "\\nIndicative amount: INR " + offer.offerAmount()
-                + "\\nIndicative interest: " + offer.interestRate() + "% p.a.\\nTenure: " + offer.tenure()
-                + " months\\nAccount ending: " + lastFour(offer.accountNumber())
-                + "\\n\\nThis is not a final approval. Verify through official bank channels. Never share passwords, PINs or OTPs.";
+    private String textBody(String name, LoanOffer offer) {
+        return "DreamBank — Your loan offer update\n\nDear " + (StringUtils.hasText(name) ? name : "Customer")
+                + ",\nAn indicative offer is currently available for review.\nOffer reference: " + offer.offerId()
+                + "\nLoan type: " + offer.loanType() + "\nIndicative amount: INR " + offer.offerAmount()
+                + "\nIndicative interest: " + offer.interestRate() + "% p.a.\nTenure: " + offer.tenure()
+                + " months\nAccount ending: " + lastFour(offer.accountNumber())
+                + "\n\nThis is not a final approval. Verify through official bank channels. Never share passwords, PINs or OTPs.";
     }
 
     private String lastFour(String account) {
         if (!StringUtils.hasText(account)) return "0000";
-        String digits = account.replaceAll("\\\\s", "");
+        String digits = account.replaceAll("\\s", "");
         return digits.substring(Math.max(0, digits.length() - 4));
     }
 
