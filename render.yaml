@@ -27,7 +27,7 @@ services:
       - key: SNOWFLAKE_ROLE
         value: ACCOUNTADMIN
       - key: APP_CORS_ALLOWED_ORIGIN_PATTERNS
-        value: https://*.vercel.app
+        value: https://narsing-s.github.io
       - key: SCHEDULER_ENABLED
         value: "false"
       - key: MAIL_ENABLED
