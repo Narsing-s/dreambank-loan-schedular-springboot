@@ -123,7 +123,7 @@ public class DailyEmailService {
     private String escape(String value) {
         if (value == null) return "Customer";
         return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                .replace("\\\"", "&quot;").replace("'", "&#39;");
+                .replace("\\"", "&quot;").replace("'", "&#39;");
     }
 
     public record DailyEmailSummary(int activeOffersFound, int emailsSent, int emailsSkipped,
