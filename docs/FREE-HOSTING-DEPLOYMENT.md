@@ -9,12 +9,12 @@
 
 ## 1. Enable the dashboard on GitHub Pages
 
-1. Sign in to Vercel and import `Narsing-s/dreambank-loan-schedular-springboot`.
-2. Use the repository root as the project root. Framework preset: Other.
-3. The root `vercel.json` publishes the `web` directory. Deploy.
-4. Copy the resulting HTTPS `*.vercel.app` URL.
+1. Open the GitHub repository and select **Settings > Pages**.
+2. Under **Build and deployment**, choose **GitHub Actions** as the source.
+3. Push or rerun `.github/workflows/deploy-dashboard.yml`; it publishes the `web/` directory.
+4. The dashboard URL is `https://narsing-s.github.io/dreambank-loan-schedular-springboot/`.
 
-The Git-connected project redeploys on pushes to its production branch.
+The workflow redeploys automatically when dashboard files change on `main`.
 
 ## 2. Deploy the API on Render
 
@@ -36,7 +36,7 @@ Do not paste secrets into GitHub, this chat, the Render YAML, or the frontend.
 3. Sign in using username `admin` and the password configured in Render.
 4. Verify offer retrieval before using the processing action.
 
-The frontend keeps Basic Auth credentials in JavaScript memory for the current tab only. They are not written to localStorage. Always use the HTTPS Vercel and Render URLs.
+The frontend keeps Basic Auth credentials in JavaScript memory for the current tab only. They are not written to localStorage. Always use the HTTPS GitHub Pages and Render URLs.
 
 ## 4. Configure CORS
 
