@@ -28,7 +28,6 @@ module.exports = async function handler(req, res) {
              BALANCE AS "balance", STATUS AS "status"
       FROM BANK_CUSTOMER_DATA${where}
       ORDER BY FULLNAME ASC
-      LIMIT 500
     `, binds);
     return res.status(200).json(rows);
   } catch (error) {
