@@ -46,12 +46,32 @@
     $("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
   }
 
+  async function loadCustomers() {
+    const params = new URLSearchParams();
+    const search = $("customerSearch").value.trim();
+    const status = $("customerStatusFilter").value;
+    if (search) params.set("search", search);
+    if (status) params.set("status", status);
+    const data = await request("/api/customers" + (params.size ? "?" + params.toString() : ""));
+    const customers = Array.isArray(data) ? data : [];
+    $("customerCount").textContent = customers.length;
+    const body = $("customersBody"); body.replaceChildren();
+    customers.forEach(c => {
+      const tr = document.createElement("tr");
+      [c.customerId,c.fullName,c.accountNumber,c.email,c.mobileNumber,c.bankName,money(c.balance),c.status].forEach(v => {
+        const td = document.createElement("td"); td.textContent = String(v ?? "—"); tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    if (!customers.length) { const tr=document.createElement("tr"); const td=document.createElement("td"); td.colSpan=8; td.className="empty"; td.textContent="No customer records found in BANK_CUSTOMER_DATA."; tr.appendChild(td); body.appendChild(tr); }
+    $("customerMessage").textContent = "Showing " + customers.length + " customer record(s) returned by the database.";
+  }
   async function refresh() {
     setConnection("unknown", "Checking API");
     try {
       await request("/api/health");
       if (authorization) {
-        await loadOffers();
+        await Promise.all([loadOffers(), loadCustomers()]);
         setConnection("online", "API connected · admin signed in");
       } else {
         setConnection("unknown", "API online · sign in required");
@@ -79,7 +99,7 @@
     $("loginBtn").disabled = true;
     $("loginBtn").textContent = "Signing in…";
     try {
-      await loadOffers();
+      await Promise.all([loadOffers(), loadCustomers()]);
       $("adminPassword").value = "";
       setConnection("online", "API connected · admin signed in");
       $("processResult").textContent = "Admin authentication successful.";
@@ -103,6 +123,9 @@
   });
   $("refreshBtn").addEventListener("click", refresh);
   $("loadOffersBtn").addEventListener("click", () => loadOffers().catch(e => $("tableMessage").textContent = e.message));
+  $("loadCustomersBtn").addEventListener("click", () => loadCustomers().catch(e => $("customerMessage").textContent = e.message));
+  $("customerFilterBtn").addEventListener("click", () => loadCustomers().catch(e => $("customerMessage").textContent = e.message));
+  $("customerSearch").addEventListener("keydown", e => { if (e.key === "Enter") loadCustomers().catch(err => $("customerMessage").textContent = err.message); });
   $("filterBtn").addEventListener("click", () => loadOffers().catch(e => $("tableMessage").textContent = e.message));
   $("accountFilter").addEventListener("keydown", e => { if (e.key === "Enter") loadOffers().catch(err => $("tableMessage").textContent = err.message); });
   $("processBtn").addEventListener("click", async () => {
