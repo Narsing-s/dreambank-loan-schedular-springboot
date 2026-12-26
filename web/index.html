@@ -12,9 +12,10 @@
     <aside class="sidebar">
       <a class="brand" href="#"><span class="brand-mark">D</span><span><strong>DreamBank</strong><small>LOAN OPERATIONS</small></span></a>
       <div class="nav-label">WORKSPACE</div>
-      <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
-      <a class="nav-item" href="#customers"><span>♙</span> Customers</a>
-      <a class="nav-item" href="#offers"><span>▤</span> Loan offers</a>
+      <a class="nav-item active" href="#overview" data-tab="overview"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#customers" data-tab="customers"><span>♙</span> Customers</a>
+      <a class="nav-item" href="#offers" data-tab="offers"><span>▤</span> Loan offers</a>
+      <a class="nav-item" href="#scheduler" data-tab="scheduler"><span>⚙</span> Scheduler & settings</a>
       <div class="sidebar-bottom">
         <div class="secure-note"><span class="pulse"></span><div><b>Operations console</b><small>Connect your API</small></div></div>
         <span class="version">DREAMBANK • SPRING BOOT</span>
@@ -32,34 +33,38 @@
         <div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="bank-symbol">D</div><span class="art-dot dot-one"></span><span class="art-dot dot-two"></span></div>
       </section>
 
-      <section class="section-head" id="overview"><div><p class="eyebrow">LIVE SNAPSHOT</p><h2>Overview</h2></div><span id="lastUpdated" class="muted">Not refreshed yet</span></section>
-      <section class="metrics">
-        <article class="metric-card"><div class="metric-top"><span>Total offers</span><span class="metric-icon">▤</span></div><strong id="totalOffers">—</strong><small>Offers returned by API</small></article>
-        <article class="metric-card"><div class="metric-top"><span>Active offers</span><span class="metric-icon green">✓</span></div><strong id="activeOffers">—</strong><small>Currently marked ACTIVE</small></article>
-        <article class="metric-card"><div class="metric-top"><span>Home loans</span><span class="metric-icon blue">⌂</span></div><strong id="homeLoans">—</strong><small>Generated home-loan offers</small></article>
-        <article class="metric-card"><div class="metric-top"><span>Car & personal</span><span class="metric-icon violet">↗</span></div><strong id="otherLoans">—</strong><small>Other loan categories</small></article>
+      <section class="tab-panel active" id="overview" data-tab-panel="overview">
+        <section class="section-head"><div><p class="eyebrow">LIVE SNAPSHOT</p><h2>Overview</h2></div><span id="lastUpdated" class="muted">Not refreshed yet</span></section>
+        <section class="metrics">
+          <article class="metric-card"><div class="metric-top"><span>Total offers</span><span class="metric-icon">▤</span></div><strong id="totalOffers">—</strong><small>Offers currently in Snowflake</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Active offers</span><span class="metric-icon green">✓</span></div><strong id="activeOffers">—</strong><small>Currently marked ACTIVE</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Home loans</span><span class="metric-icon blue">⌂</span></div><strong id="homeLoans">—</strong><small>Home-loan offers in database</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Car & personal</span><span class="metric-icon violet">↗</span></div><strong id="otherLoans">—</strong><small>Other loan categories in database</small></article>
+        </section>
+        <article class="panel overview-note"><p class="eyebrow">DATABASE SOURCE</p><h2>Live Snowflake records</h2><p>Dashboard figures and lists are fetched directly from the configured Snowflake database on refresh. No browser-side sample records are used.</p></article>
       </section>
-
-
-      <section class="panel customer-panel" id="customers">
-        <div class="panel-head"><div><p class="eyebrow">CUSTOMER DATABASE</p><h2>Customer records <span id="customerCount" class="muted">—</span></h2></div><button id="loadCustomersBtn" class="text-btn">Refresh customers ↻</button></div>
-        <p class="table-message">Live records from BANK_CUSTOMER_DATA in Snowflake. No sample or placeholder customers are added.</p>
-        <div class="filters"><input id="customerSearch" type="search" placeholder="Search name, customer ID, account, email or mobile"><select id="customerStatusFilter"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select><button id="customerFilterBtn" class="secondary-btn">Apply</button></div>
-        <div class="table-wrap"><table><thead><tr><th>CUSTOMER ID</th><th>FULL NAME</th><th>ACCOUNT NUMBER</th><th>EMAIL</th><th>MOBILE</th><th>BANK</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody id="customersBody"><tr><td colspan="8" class="empty">Sign in to view customer records.</td></tr></tbody></table></div>
-        <div id="customerMessage" class="table-message">Customer data loads after admin sign-in.</div>
+      <section class="tab-panel" id="customers" data-tab-panel="customers">
+        <section class="panel customer-panel">
+          <div class="panel-head"><div><p class="eyebrow">CUSTOMER DATABASE</p><h2>Customer records <span id="customerCount" class="muted">—</span></h2></div><button id="loadCustomersBtn" class="text-btn">Refresh customers ↻</button></div>
+          <p class="table-message">Live records from BANK_CUSTOMER_DATA in Snowflake. No sample or placeholder customers are added.</p>
+          <div class="filters"><input id="customerSearch" type="search" placeholder="Search name, customer ID, account, email or mobile"><select id="customerStatusFilter"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select><button id="customerFilterBtn" class="secondary-btn">Apply</button></div>
+          <div class="table-wrap"><table><thead><tr><th>CUSTOMER ID</th><th>FULL NAME</th><th>ACCOUNT NUMBER</th><th>EMAIL</th><th>MOBILE</th><th>BANK</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody id="customersBody"><tr><td colspan="8" class="empty">Sign in to view customer records.</td></tr></tbody></table></div>
+          <div id="customerMessage" class="table-message">Customer data loads after admin sign-in.</div>
+        </section>
       </section>
-      <section class="content-grid">
-        <article class="panel" id="offers">
-          <div class="panel-head"><div><p class="eyebrow">PORTFOLIO</p><h2>Recent loan offers</h2></div><button id="loadOffersBtn" class="text-btn">Refresh list ↻</button></div>
+      <section class="tab-panel" id="offers" data-tab-panel="offers">
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">PORTFOLIO</p><h2>Loan offers <span class="muted">from Snowflake</span></h2></div><button id="loadOffersBtn" class="text-btn">Refresh list ↻</button></div>
           <div class="filters"><input id="accountFilter" type="search" placeholder="Search account number"><select id="statusFilter"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="EXPIRED">Expired</option></select><button id="filterBtn" class="secondary-btn">Apply</button></div>
-          <div class="table-wrap"><table><thead><tr><th>OFFER ID</th><th>CUSTOMER ID</th><th>ACCOUNT</th><th>LOAN TYPE</th><th>AMOUNT</th><th>RATE</th><th>TENURE (MONTHS)</th><th>STATUS</th><th>CREATED</th><th>EXPIRES</th></tr></thead><tbody id="offersBody"><tr><td colspan="10" class="empty">Connect the API to load loan offers.</td></tr></tbody></table></div>
-          <div id="tableMessage" class="table-message">Showing the latest records returned by the API.</div>
+          <div class="table-wrap"><table><thead><tr><th>OFFER ID</th><th>CUSTOMER ID</th><th>ACCOUNT</th><th>LOAN TYPE</th><th>AMOUNT</th><th>RATE</th><th>TENURE (MONTHS)</th><th>STATUS</th><th>CREATED</th><th>EXPIRES</th></tr></thead><tbody id="offersBody"><tr><td colspan="10" class="empty">Sign in to load loan offers.</td></tr></tbody></table></div>
+          <div id="tableMessage" class="table-message">Sign in to load current records from Snowflake.</div>
         </article>
-
-        <aside class="right-column">
+      </section>
+      <section class="tab-panel" id="scheduler" data-tab-panel="scheduler">
+        <div class="scheduler-grid">
           <article class="panel process-panel"><p class="eyebrow">SCHEDULER CONTROL</p><h2>Run processing</h2><p>Check active customers and create missing offers. Newly created offers trigger an email when Gmail SMTP is enabled. Existing offers are not recreated.</p><button id="processBtn" class="primary-btn">▶ &nbsp; Process active customers</button><p class="warning-note">This writes offers to Snowflake and may email customers. Use only synthetic data or recipients who have consented to these notifications.</p><div id="processResult" class="process-result" aria-live="polite"></div><hr><h3>Pending email recovery</h3><p>Send notifications for active offers that do not have a successful email record. Previously sent notifications are skipped.</p><button id="resendBtn" class="secondary-btn full">✉ &nbsp; Resend pending offer emails</button><div id="resendResult" class="process-result" aria-live="polite"></div></article>
           <article class="panel connection-panel"><div class="panel-head"><div><p class="eyebrow">CONFIGURATION</p><h2>API connection</h2></div><span class="small-lock">⌁</span></div><label for="apiBase">API URL</label><input id="apiBase" type="url" placeholder="https://your-api-host.vercel.app"><button id="saveApiBtn" class="secondary-btn full">Save API URL</button><label for="adminUser">Admin username</label><input id="adminUser" type="text" autocomplete="username" value="admin"><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter your admin password"><button id="loginBtn" class="primary-btn full">Sign in securely</button><small class="hint">Credentials stay in this browser tab memory only and are sent over HTTPS to the protected API. Sign out or close the tab to clear the session.</small></article>
-        </aside>
+        </div>
       </section>
       <footer>DreamBank Loan Scheduler <span>•</span> Operations dashboard <span>•</span> Use synthetic customer data for testing</footer>
     </main>
