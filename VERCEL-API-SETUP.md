@@ -19,7 +19,7 @@ Configure these variables in Vercel → Project → Settings → Environment Var
 
 - `MAIL_ENABLED` = `true`
 - `RESEND_API_KEY` = your Resend **Sending access** API key
-- `MAIL_FROM` = a sender address permitted by Resend (for initial testing, `DreamBank <onboarding@resend.dev>`; for your branded sender, verify a domain in Resend first)
+- `MAIL_FROM` = a sender address permitted by Resend (for initial testing, `DreamBank <onboarding@resend.dev>` (Resend restricts this sender to your own Resend account email); for customer recipients, verify a domain in Resend and use a sender on that domain)
 
 After saving the variables, redeploy Production. Keep the API key server-side; never add it to dashboard JavaScript or GitHub.
 
