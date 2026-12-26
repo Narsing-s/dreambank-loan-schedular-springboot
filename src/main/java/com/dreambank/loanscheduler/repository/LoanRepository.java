@@ -93,12 +93,20 @@ public class LoanRepository {
                 CUSTOMER_MAPPER.mapRow(rs, row), OFFER_MAPPER.mapRow(rs, row)));
     }
 
-    public boolean hasSentEmail(String accountNumber, String email, String subject) {
+    public boolean hasEmailAttempt(String accountNumber, String email, String subject) {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM EMAIL_HISTORY
-                WHERE ACCOUNTNUMBER = ? AND EMAIL = ? AND SUBJECT = ? AND STATUS = 'SENT'
+                WHERE ACCOUNTNUMBER = ? AND EMAIL = ? AND SUBJECT = ?
+                  AND STATUS IN ('PROCESSING', 'SENT')
                 """, Integer.class, accountNumber, email, subject);
         return count != null && count > 0;
+    }
+
+    public void updateEmailHistoryStatus(String accountNumber, String email, String subject, String status) {
+        jdbc.update("""
+                UPDATE EMAIL_HISTORY SET STATUS = ?
+                WHERE ACCOUNTNUMBER = ? AND EMAIL = ? AND SUBJECT = ? AND STATUS = 'PROCESSING'
+                """, status, accountNumber, email, subject);
     }
 
     public void insertEmailHistory(String emailId, String accountNumber, String email, String subject, String status) {
