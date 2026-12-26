@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1424">
+  <title>DreamBank | Loan Operations</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">D</span><span><strong>DreamBank</strong><small>LOAN OPERATIONS</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#offers"><span>▤</span> Loan offers</a>
+      <div class="sidebar-bottom">
+        <div class="secure-note"><span class="pulse"></span><div><b>Operations console</b><small>Connect your Spring Boot API</small></div></div>
+        <span class="version">DREAMBANK • SPRING BOOT</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">DREAMBANK / OPERATIONS</div><h1>Loan scheduler</h1></div>
+        <div class="top-actions"><span id="connectionPill" class="status-pill unknown"><i></i><span>Checking API</span></span><button id="refreshBtn" class="icon-btn" title="Refresh data">↻</button></div>
+      </header>
+
+      <section class="welcome">
+        <div><p class="eyebrow light">AUTOMATED LOAN OFFERS</p><h2>Good operations start<br>with clear visibility.</h2><p>Monitor customer eligibility, generated offers and scheduler activity from one place.</p></div>
+        <div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="bank-symbol">D</div><span class="art-dot dot-one"></span><span class="art-dot dot-two"></span></div>
+      </section>
+
+      <section class="section-head" id="overview"><div><p class="eyebrow">LIVE SNAPSHOT</p><h2>Overview</h2></div><span id="lastUpdated" class="muted">Not refreshed yet</span></section>
+      <section class="metrics">
+        <article class="metric-card"><div class="metric-top"><span>Total offers</span><span class="metric-icon">▤</span></div><strong id="totalOffers">—</strong><small>Offers returned by API</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Active offers</span><span class="metric-icon green">✓</span></div><strong id="activeOffers">—</strong><small>Currently marked ACTIVE</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Home loans</span><span class="metric-icon blue">⌂</span></div><strong id="homeLoans">—</strong><small>Generated home-loan offers</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Car & personal</span><span class="metric-icon violet">↗</span></div><strong id="otherLoans">—</strong><small>Other loan categories</small></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel" id="offers">
+          <div class="panel-head"><div><p class="eyebrow">PORTFOLIO</p><h2>Recent loan offers</h2></div><button id="loadOffersBtn" class="text-btn">Refresh list ↻</button></div>
+          <div class="filters"><input id="accountFilter" type="search" placeholder="Search account number"><select id="statusFilter"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="EXPIRED">Expired</option></select><button id="filterBtn" class="secondary-btn">Apply</button></div>
+          <div class="table-wrap"><table><thead><tr><th>OFFER ID</th><th>ACCOUNT</th><th>LOAN TYPE</th><th>AMOUNT</th><th>RATE</th><th>STATUS</th></tr></thead><tbody id="offersBody"><tr><td colspan="6" class="empty">Connect the API to load loan offers.</td></tr></tbody></table></div>
+          <div id="tableMessage" class="table-message">Showing the latest records returned by the API.</div>
+        </article>
+
+        <aside class="right-column">
+          <article class="panel process-panel"><p class="eyebrow">SCHEDULER CONTROL</p><h2>Run processing</h2><p>Manually check active customers, evaluate eligibility and create missing offers.</p><button id="processBtn" class="primary-btn">▶ &nbsp; Process active customers</button><p class="warning-note">This action writes offers to Snowflake. Use only with verified test data.</p><div id="processResult" class="process-result" aria-live="polite"></div></article>
+          <article class="panel connection-panel"><div class="panel-head"><div><p class="eyebrow">CONFIGURATION</p><h2>API connection</h2></div><span class="small-lock">⌁</span></div><label for="apiBase">Spring Boot base URL</label><input id="apiBase" type="url" placeholder="https://your-api-host.example.com"><button id="saveApiBtn" class="secondary-btn full">Save connection</button><small class="hint">For local testing, use http://localhost:8080. A deployed UI needs a deployed API URL.</small></article>
+        </aside>
+      </section>
+      <footer>DreamBank Loan Scheduler <span>•</span> Operations dashboard <span>•</span> Use synthetic customer data for testing</footer>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
