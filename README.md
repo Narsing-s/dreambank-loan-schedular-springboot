@@ -37,7 +37,7 @@ The API listens on http://localhost:8080.
 | GET | `/api/loan-offers` | List all offers |
 | GET | `/api/loan-offers?accountNumber=...&status=ACTIVE` | Filter offers |
 | POST | `/api/loan-offers/process` | Manually process active customers |
-| GET | `/actuator/health` | Not included; use application logs or add Actuator if needed |
+| GET | `/api/health` | Application status |
 
 Manual processing requires a valid Snowflake connection. Protect this endpoint with authentication before exposing it outside a trusted development environment.
 
@@ -53,9 +53,9 @@ Required environment variables:
 The implementation expects the source project's tables and column names:
 - `BANK_CUSTOMER_DATA`: CUSTOMER_ID, FULLNAME, ACCOUNTNUMBER, EMAIL, MOBILENUMBER, BANKNAME, BALANCE, STATUS
 - `LOAN_OFFERS`: OFFER_ID, ACCOUNTNUMBER, CUSTOMERID, LOAN_TYPE, OFFER_AMOUNT, INTEREST_RATE, TENURE, STATUS, CREATED_AT, EXPIRE_DATE
-- `EMAIL_HISTORY`: EMAIL_ID, ACCOUNTNUMBER, EMAIL, SUBJECT, STATUS, CREATED_AT
+- `EMAIL_HISTORY`: six values in the same order used by the original Mule application (email ID, account number, email, subject, status, timestamp)
 
-Confirm the physical EMAIL_HISTORY timestamp column name in your Snowflake schema before enabling email auditing. If your table uses a different name, update the insert statement in `LoanRepository`.
+The EMAIL_HISTORY insert deliberately retains the original Mule flow's positional six-value insert so it does not assume a timestamp column name.
 
 ## Notification configuration
 Notifications are independently optional:
