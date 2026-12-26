@@ -61,13 +61,22 @@ public class LoanRepository {
     }
 
     public List<LoanOffer> findOffers(String accountNumber, String status) {
-        String sql = """
+        StringBuilder sql = new StringBuilder("""
                 SELECT OFFER_ID, ACCOUNTNUMBER, CUSTOMERID, LOAN_TYPE, OFFER_AMOUNT,
                        INTEREST_RATE, TENURE, STATUS, CREATED_AT, EXPIRE_DATE
-                FROM LOAN_OFFERS WHERE (? IS NULL OR ACCOUNTNUMBER = ?)
-                  AND (? IS NULL OR STATUS = ?) ORDER BY CREATED_AT DESC
-                """;
-        return jdbc.query(sql, OFFER_MAPPER, accountNumber, accountNumber, status, status);
+                FROM LOAN_OFFERS WHERE 1 = 1
+                """);
+        java.util.List<Object> parameters = new java.util.ArrayList<>();
+        if (accountNumber != null && !accountNumber.isBlank()) {
+            sql.append(" AND ACCOUNTNUMBER = ?");
+            parameters.add(accountNumber);
+        }
+        if (status != null && !status.isBlank()) {
+            sql.append(" AND STATUS = ?");
+            parameters.add(status);
+        }
+        sql.append(" ORDER BY CREATED_AT DESC");
+        return jdbc.query(sql.toString(), OFFER_MAPPER, parameters.toArray());
     }
 
     public void insertEmailHistory(String emailId, String accountNumber, String email, String subject, String status) {
