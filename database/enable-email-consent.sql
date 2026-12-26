@@ -1,0 +1,8 @@
+-- Run in the database/schema containing BANK_CUSTOMER_DATA.
+-- FALSE is the safe default; explicitly set TRUE only after recorded customer consent.
+ALTER TABLE BANK_CUSTOMER_DATA
+  ADD COLUMN IF NOT EXISTS EMAIL_CONSENT BOOLEAN DEFAULT FALSE;
+
+UPDATE BANK_CUSTOMER_DATA
+SET EMAIL_CONSENT = FALSE
+WHERE EMAIL_CONSENT IS NULL;
