@@ -18,7 +18,7 @@
   const request = async (path, options = {}) => {
     const headers = {"Content-Type":"application/json", ...(options.headers || {})};
     if (authorization) headers.Authorization = authorization;
-    const response = await fetch(baseUrl() + path, { ...options, headers });
+    const response = await fetch(baseUrl() + path, { ...options, headers, cache: "no-store" });
     if (!response.ok) {
       const detail = await response.text();
       let message = detail; try { const parsed = JSON.parse(detail); message = parsed.error || detail; } catch {} throw new Error("HTTP " + response.status + (message ? " — " + message.slice(0,180) : ""));
@@ -80,7 +80,10 @@
     } catch (error) {
       setConnection("offline", "API unavailable");
       $("tableMessage").textContent = error.message + " — check API URL, CORS and backend status.";
-      $("offersBody").innerHTML = '<tr><td colspan="10" class="empty">Could not load data. Check API connection.</td></tr>';
+      $("offersBody").innerHTML = '<tr><td colspan="10" class="empty">Could not load current database records.</td></tr>';
+      $("customersBody").innerHTML = '<tr><td colspan="8" class="empty">Could not load current database records.</td></tr>';
+      $("customerCount").textContent = "—";
+      $("customerMessage").textContent = "Customer data unavailable: " + error.message;
       ["totalOffers","activeOffers","homeLoans","otherLoans"].forEach(id => $(id).textContent = "—");
     }
   }
@@ -116,7 +119,10 @@
   $("logoutBtn").addEventListener("click", () => {
     authorization = "";
     $("adminPassword").value = "";
-    $("offersBody").innerHTML = '<tr><td colspan="10" class="empty">Sign in to view loan offers.</td></tr>';
+    $("offersBody").innerHTML = '<tr><td colspan="10" class="empty">Sign in to view current loan offers.</td></tr>';
+    $("customersBody").innerHTML = '<tr><td colspan="8" class="empty">Sign in to view current customer records.</td></tr>';
+    $("customerCount").textContent = "—";
+    $("customerMessage").textContent = "Customer data loads after admin sign-in.";
     ["totalOffers","activeOffers","homeLoans","otherLoans"].forEach(id => $(id).textContent = "—");
     $("processResult").textContent = "Signed out. Admin credentials cleared from this tab.";
     $("resendResult").textContent = "";
@@ -173,5 +179,22 @@
     }
   });
 
+
+  document.querySelectorAll("[data-tab]").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      const selected = link.dataset.tab;
+      document.querySelectorAll("[data-tab]").forEach(item => item.classList.toggle("active", item.dataset.tab === selected));
+      document.querySelectorAll("[data-tab-panel]").forEach(panel => panel.classList.toggle("active", panel.dataset.tabPanel === selected));
+      history.replaceState(null, "", "#" + selected);
+      if (authorization && selected === "customers") loadCustomers().catch(error => { $("customerMessage").textContent = error.message; });
+      if (authorization && selected === "offers") loadOffers().catch(error => { $("tableMessage").textContent = error.message; });
+    });
+  });
+  const initialTab = location.hash.slice(1);
+  if (["overview","customers","offers","scheduler"].includes(initialTab)) {
+    document.querySelectorAll("[data-tab]").forEach(item => item.classList.toggle("active", item.dataset.tab === initialTab));
+    document.querySelectorAll("[data-tab-panel]").forEach(panel => panel.classList.toggle("active", panel.dataset.tabPanel === initialTab));
+  }
   refresh();
 })();
