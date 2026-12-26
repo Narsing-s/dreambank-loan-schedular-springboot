@@ -1,7 +1,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const savedBase = localStorage.getItem("dreambankApiBase") || "http://localhost:8080";
+  const savedBase = localStorage.getItem("dreambankApiBase") || "";
   $("apiBase").value = savedBase.replace(/\/$/, "");
+  let authorization = "";
 
   const baseUrl = () => $("apiBase").value.trim().replace(/\/$/, "");
   const setConnection = (state, label) => {
@@ -15,10 +16,12 @@
   };
   const safe = (value) => String(value ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const request = async (path, options = {}) => {
-    const response = await fetch(baseUrl() + path, { ...options, headers: {"Content-Type":"application/json", ...(options.headers || {})} });
+    const headers = {"Content-Type":"application/json", ...(options.headers || {})};
+    if (authorization) headers.Authorization = authorization;
+    const response = await fetch(baseUrl() + path, { ...options, headers });
     if (!response.ok) {
       const detail = await response.text();
-      throw new Error("HTTP " + response.status + (detail ? ": " + detail.slice(0,220) : ""));
+      throw new Error("HTTP " + response.status + (response.status === 401 ? " — admin sign-in required or credentials invalid." : detail ? ": " + detail.slice(0,180) : ""));
     }
     return response.status === 204 ? null : response.json();
   };
@@ -47,11 +50,16 @@
     setConnection("unknown", "Checking API");
     try {
       await request("/api/health");
-      setConnection("online", "API connected");
-      await loadOffers();
+      if (authorization) {
+        await loadOffers();
+        setConnection("online", "API connected · admin signed in");
+      } else {
+        setConnection("unknown", "API online · sign in required");
+        $("tableMessage").textContent = "Sign in with your admin account to view protected loan data.";
+      }
     } catch (error) {
       setConnection("offline", "API unavailable");
-      $("tableMessage").textContent = error.message + " — check the API URL, CORS and backend status.";
+      $("tableMessage").textContent = error.message + " — check API URL, CORS and backend status.";
       $("offersBody").innerHTML = '<tr><td colspan="6" class="empty">Could not load data. Check API connection.</td></tr>';
       ["totalOffers","activeOffers","homeLoans","otherLoans"].forEach(id => $(id).textContent = "—");
     }
@@ -62,11 +70,42 @@
     localStorage.setItem("dreambankApiBase", baseUrl());
     refresh();
   });
+  $("loginBtn").addEventListener("click", async () => {
+    const username = $("adminUser").value.trim();
+    const password = $("adminPassword").value;
+    if (!username || !password || !baseUrl()) return alert("Enter the API URL, admin username and password.");
+    const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(username + ":" + password)));
+    authorization = "Basic " + encoded;
+    $("loginBtn").disabled = true;
+    $("loginBtn").textContent = "Signing in…";
+    try {
+      await loadOffers();
+      $("adminPassword").value = "";
+      setConnection("online", "API connected · admin signed in");
+      $("processResult").textContent = "Admin authentication successful.";
+    } catch (error) {
+      authorization = "";
+      $("processResult").textContent = "Sign-in failed: " + error.message;
+      setConnection("offline", "Sign-in failed");
+    } finally {
+      $("loginBtn").disabled = false;
+      $("loginBtn").textContent = "Sign in securely";
+    }
+  });
+  $("logoutBtn").addEventListener("click", () => {
+    authorization = "";
+    $("adminPassword").value = "";
+    $("offersBody").innerHTML = '<tr><td colspan="6" class="empty">Sign in to view loan offers.</td></tr>';
+    ["totalOffers","activeOffers","homeLoans","otherLoans"].forEach(id => $(id).textContent = "—");
+    $("processResult").textContent = "Signed out. Admin credentials cleared from this tab.";
+    setConnection("unknown", "Sign in required");
+  });
   $("refreshBtn").addEventListener("click", refresh);
-  $("loadOffersBtn").addEventListener("click", loadOffers);
-  $("filterBtn").addEventListener("click", loadOffers);
-  $("accountFilter").addEventListener("keydown", e => { if (e.key === "Enter") loadOffers(); });
+  $("loadOffersBtn").addEventListener("click", () => loadOffers().catch(e => $("tableMessage").textContent = e.message));
+  $("filterBtn").addEventListener("click", () => loadOffers().catch(e => $("tableMessage").textContent = e.message));
+  $("accountFilter").addEventListener("keydown", e => { if (e.key === "Enter") loadOffers().catch(err => $("tableMessage").textContent = err.message); });
   $("processBtn").addEventListener("click", async () => {
+    if (!authorization) return alert("Please sign in as admin first.");
     if (!confirm("Run loan processing now? This can create records in Snowflake.")) return;
     const button = $("processBtn");
     button.disabled = true;
