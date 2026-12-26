@@ -98,6 +98,7 @@
     $("offersBody").innerHTML = '<tr><td colspan="6" class="empty">Sign in to view loan offers.</td></tr>';
     ["totalOffers","activeOffers","homeLoans","otherLoans"].forEach(id => $(id).textContent = "—");
     $("processResult").textContent = "Signed out. Admin credentials cleared from this tab.";
+    $("resendResult").textContent = "";
     setConnection("unknown", "Sign in required");
   });
   $("refreshBtn").addEventListener("click", refresh);
@@ -113,7 +114,7 @@
     $("processResult").textContent = "";
     try {
       const result = await request("/api/loan-offers/process", {method:"POST"});
-      const mailState = result.emailMode === "automatic" ? "automatic" : "disabled — configure Resend in Vercel";
+      const mailState = result.emailMode === "automatic" ? "automatic" : "disabled — configure Gmail SMTP in Vercel";
       $("processResult").textContent = "Completed — customers: " + result.customersRead +
         ", offers created: " + result.offersCreated + ", existing offers skipped: " + result.existingOffersSkipped +
         ", processing failed: " + result.failed + ". Email (" + mailState + "): sent " + result.emailsSent +
@@ -126,5 +127,27 @@
       button.textContent = "▶   Process active customers";
     }
   });
+
+  $("resendBtn").addEventListener("click", async () => {
+    if (!authorization) return alert("Please sign in as admin first.");
+    if (!confirm("Send notifications for active offers that do not have a successful email record? Only proceed for synthetic customers or recipients who have consented. Existing successful email records will be skipped.")) return;
+    const button = $("resendBtn");
+    button.disabled = true;
+    button.textContent = "Checking pending emails…";
+    $("resendResult").textContent = "";
+    try {
+      const result = await request("/api/loan-offers/resend-pending", {method:"POST"});
+      $("resendResult").textContent = "Completed — active offers checked: " + result.activeOffersFound +
+        ". Emails sent: " + result.emailsSent + ", failed: " + result.emailsFailed +
+        ", skipped (already sent or unavailable): " + result.emailsSkipped +
+        ". Email mode: " + result.emailMode + ".";
+    } catch (error) {
+      $("resendResult").textContent = "Email retry failed: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "✉   Resend pending offer emails";
+    }
+  });
+
   refresh();
 })();
