@@ -19,9 +19,12 @@ spring:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
 
 app:
+  security:
+    admin-username: ${ADMIN_USERNAME:admin}
+    admin-password: ${ADMIN_PASSWORD:}
   cors:
     allowed-origin-patterns: ${APP_CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:5500,http://127.0.0.1:5500,https://*.vercel.app}
   scheduler:
