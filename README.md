@@ -78,3 +78,16 @@ The scheduler is disabled by default. Enable only after verifying test data, dat
 - Confirm EMAIL_HISTORY physical column names and email/SMS/WhatsApp delivery requirements.
 - Add retry/outbox handling for notifications and idempotency for scheduler runs.
 - Use a secrets manager and TLS; never commit credentials or real customer data.
+
+## Operations dashboard
+A responsive static dashboard is included in `web/`:
+- Offer summary cards and searchable/filterable offer table.
+- API connectivity indicator and configurable Spring Boot API base URL.
+- Manual processing control with a confirmation prompt and processing summary.
+
+Open `web/index.html` locally, or deploy the `web` directory as a Vercel static site (the root `vercel.json` sets `web` as the output directory). Set the dashboard API URL to the deployed Spring Boot service. The backend allows local development origins and `https://*.vercel.app` by default; override with `APP_CORS_ALLOWED_ORIGIN_PATTERNS`.
+
+**Security gate before public use:** the current API endpoints do not yet implement authentication. Do not expose the backend to the public internet or connect real customer data until authentication/authorization, rate limiting, audit logging, and production secrets management are implemented. The dashboard's manual processing button writes to Snowflake.
+
+## Hosting and availability
+The dashboard can be served as a free static site, but the Spring Boot API must run on a separate always-on compute service. Free backend instances commonly sleep when idle and are not suitable for an always-available production API. Keep `SCHEDULER_ENABLED=false` until deployment, database access, authentication and notification behavior are validated.
