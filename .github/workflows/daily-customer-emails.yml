@@ -25,33 +25,38 @@ jobs:
     steps:
       - name: Select notification slot
         id: slot
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          DISPATCH_SLOT: ${{ inputs.slot }}
         shell: bash
         run: |
-          if [[ "\u0024{GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
-            echo "value=\u0024{\u007b inputs.slot \u007d}" >> "\u0024GITHUB_OUTPUT"
-          elif [[ "\u0024{GITHUB_EVENT_SCHEDULE}" == "30 3 * * *" ]]; then
-            echo "value=morning" >> "\u0024GITHUB_OUTPUT"
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            SLOT="$DISPATCH_SLOT"
+          elif [[ "$SCHEDULE" == "30 3 * * *" ]]; then
+            SLOT="morning"
           else
-            echo "value=evening" >> "\u0024GITHUB_OUTPUT"
+            SLOT="evening"
           fi
+          echo "value=$SLOT" >> "$GITHUB_OUTPUT"
       - name: Validate deployment secrets
         env:
-          API_URL: \u0024{{ secrets.DREAMBANK_API_URL }}
-          ADMIN_USER: \u0024{{ secrets.DREAMBANK_ADMIN_USERNAME }}
-          ADMIN_PASSWORD: \u0024{{ secrets.DREAMBANK_ADMIN_PASSWORD }}
+          API_URL: ${{ secrets.DREAMBANK_API_URL }}
+          ADMIN_USER: ${{ secrets.DREAMBANK_ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.DREAMBANK_ADMIN_PASSWORD }}
         run: |
-          test -n "\u0024API_URL" || (echo "Missing DREAMBANK_API_URL secret" && exit 1)
-          test -n "\u0024ADMIN_USER" || (echo "Missing DREAMBANK_ADMIN_USERNAME secret" && exit 1)
-          test -n "\u0024ADMIN_PASSWORD" || (echo "Missing DREAMBANK_ADMIN_PASSWORD secret" && exit 1)
+          test -n "$API_URL" || (echo "Missing DREAMBANK_API_URL secret" && exit 1)
+          test -n "$ADMIN_USER" || (echo "Missing DREAMBANK_ADMIN_USERNAME secret" && exit 1)
+          test -n "$ADMIN_PASSWORD" || (echo "Missing DREAMBANK_ADMIN_PASSWORD secret" && exit 1)
       - name: Send active-offer email notifications
         env:
-          API_URL: \u0024{{ secrets.DREAMBANK_API_URL }}
-          ADMIN_USER: \u0024{{ secrets.DREAMBANK_ADMIN_USERNAME }}
-          ADMIN_PASSWORD: \u0024{{ secrets.DREAMBANK_ADMIN_PASSWORD }}
-          SLOT: \u0024{{ steps.slot.outputs.value }}
+          API_URL: ${{ secrets.DREAMBANK_API_URL }}
+          ADMIN_USER: ${{ secrets.DREAMBANK_ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.DREAMBANK_ADMIN_PASSWORD }}
+          SLOT: ${{ steps.slot.outputs.value }}
         run: |
-          BASE="\u0024{API_URL%/}"
-          curl --fail --silent --show-error \\
-            --retry 12 --retry-all-errors --retry-delay 10 --max-time 180 \\
-            --user "\u0024ADMIN_USER:\u0024ADMIN_PASSWORD" \\
-            --request POST "\u0024BASE/api/notifications/daily?slot=\u0024SLOT"
+          BASE="${API_URL%/}"
+          curl --fail --silent --show-error \
+            --retry 12 --retry-all-errors --retry-delay 10 --max-time 180 \
+            --user "$ADMIN_USER:$ADMIN_PASSWORD" \
+            --request POST "$BASE/api/notifications/daily?slot=$SLOT"
