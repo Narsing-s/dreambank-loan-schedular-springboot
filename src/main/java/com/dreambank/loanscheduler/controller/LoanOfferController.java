@@ -7,7 +7,7 @@ import com.dreambank.loanscheduler.service.LoanProcessingService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.List;\nimport java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -20,7 +20,7 @@ public class LoanOfferController {
         this.processingService = processingService;
     }
 
-    @GetMapping("/loan-offers")
+    @GetMapping("/health")\n    public Map<String, String> health() {\n        return Map.of("status", "UP", "application", "dreambank-loan-scheduler");\n    }\n\n    @GetMapping("/loan-offers")
     public List<LoanOffer> getOffers(@RequestParam(required = false) String accountNumber,
                                      @RequestParam(required = false) String status) {
         return repository.findOffers(accountNumber, status);
