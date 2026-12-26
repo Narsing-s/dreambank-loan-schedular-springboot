@@ -7,7 +7,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
-    @Value("${app.cors.allowed-origin-patterns:http://localhost:5500,http://127.0.0.1:5500,https://*.vercel.app}")
+    @Value("${app.cors.allowed-origin-patterns:http://localhost:5500,http://127.0.0.1:5500,https://narsing-s.github.io}")
     private String allowedOriginPatterns;
 
     @Override
