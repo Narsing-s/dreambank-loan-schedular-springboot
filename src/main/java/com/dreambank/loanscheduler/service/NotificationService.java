@@ -54,8 +54,8 @@ public class NotificationService {
             }
         }
 
-        sendSms(customer, offer, false);
-        sendWhatsApp(customer, offer, false);
+        sendSms(customer, offer, false, null);
+        sendWhatsApp(customer, offer, false, null);
         if (StringUtils.hasText(customer.email())) {
             try {
                 repository.insertEmailHistory(UUID.randomUUID().toString(), customer.accountNumber(),
@@ -71,14 +71,14 @@ public class NotificationService {
         sendWhatsApp(customer, null, true, loanType);
     }
 
-    private void sendSms(Customer customer, LoanOffer offer, boolean existing) {
+    private void sendSms(Customer customer, LoanOffer offer, boolean existing, String existingLoanType) {
         if (!properties.snsEnabled()) return;
         try {
             String phone = customer.mobileNumber();
             if (!StringUtils.hasText(phone)) return;
             String normalized = phone.startsWith("+") ? phone : "+91" + phone.replaceAll("\\D", "");
             String body = existing
-                    ? "Dream Bank: You already have an active " + (offer == null ? "loan" : offer.loanType()) + " offer. Account ending " + lastFour(customer.accountNumber()) + "."
+                    ? "Dream Bank: You already have an active " + existingLoanType + " offer. Account ending " + lastFour(customer.accountNumber()) + "."
                     : "Dream Bank: Your pre-approved " + offer.loanType() + " offer is ready. Amount INR " + offer.offerAmount()
                     + ", interest " + offer.interestRate() + "%, tenure " + offer.tenure() + " months. Account ending " + lastFour(customer.accountNumber()) + ".";
             snsClient.publish(PublishRequest.builder().phoneNumber(normalized).message(body).build());
@@ -87,12 +87,12 @@ public class NotificationService {
         }
     }
 
-    private void sendWhatsApp(Customer customer, LoanOffer offer, boolean existing) {
+    private void sendWhatsApp(Customer customer, LoanOffer offer, boolean existing, String existingLoanType) {
         if (!properties.whatsappEnabled()) return;
         try {
             String url = properties.ultramsgBaseUrl() + "/" + properties.ultramsgInstanceId() + "/messages/chat";
             String text = existing
-                    ? "Dream Bank: You already have an active " + "loan" + " offer. Account ending " + lastFour(customer.accountNumber()) + "."
+                    ? "Dream Bank: You already have an active " + existingLoanType + " offer. Account ending " + lastFour(customer.accountNumber()) + "."
                     : "Dream Bank: Your pre-approved " + offer.loanType() + " offer is ready. Amount INR " + offer.offerAmount()
                     + ", interest " + offer.interestRate() + "%, tenure " + offer.tenure() + " months.";
             restClient.post().uri(url).body(java.util.Map.of("token", properties.ultramsgToken(),
