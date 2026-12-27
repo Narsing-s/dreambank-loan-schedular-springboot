@@ -110,6 +110,14 @@ The dashboard can be hosted free on GitHub Pages. The Spring Boot API has a Rend
 
 ## DreamBank 360 evolution
 
+### Phase 2 — Request traceability
+
+- Each HTTP request receives an `X-Correlation-ID` response header.
+- A safe caller-provided ID (1–64 letters, digits, dots, underscores or hyphens) is retained; unsafe or missing values are replaced with a generated UUID.
+- The ID is added to the SLF4J MDC for request-scoped logs and removed after request completion to avoid thread-pool leakage.
+- Log level output includes the correlation ID.
+
+
 DreamBank 360 is being delivered incrementally on a feature branch so the existing `main` deployment and current database remain untouched until each phase is reviewed and verified.
 
 ### Phase 1 — Explainable loan recommendation preview
