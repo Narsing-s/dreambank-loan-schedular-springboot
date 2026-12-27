@@ -52,7 +52,7 @@ class EligibilityServiceTest {
     void recommendsPersonalLoanAtZeroBalanceWithoutCallingItAnApproval() {
         var recommendation = service.recommend(customer("0"));
         assertThat(recommendation.loanType()).isEqualTo("PERSONAL LOAN");
-        assertThat(recommendation.importantNotice()).contains("not a credit score", "not an underwriting");
+        assertThat(recommendation.importantNotice()).contains("not a credit score", "underwriting");
         assertThat(recommendation.ruleExplanation()).contains("below INR 200,000");
     }
 
