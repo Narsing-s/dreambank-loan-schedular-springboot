@@ -64,7 +64,7 @@ This preview is deliberately not represented as a credit score or underwriting a
 - Introduce income, liabilities and repayment inputs only with verified source, consent and clear data ownership.
 - Distinguish recommendation, pre-qualification and formal underwriting statuses.
 
-## Phase 4 — Loan lifecycle
+## Phase 4 — Loan lifecycle (application foundation implemented in Phase 3)
 
 - Add explicit state transitions and permitted transition rules.
 - Capture reviewer, timestamps and reason for approval/rejection.
