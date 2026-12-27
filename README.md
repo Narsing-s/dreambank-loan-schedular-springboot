@@ -36,7 +36,7 @@ The API listens on http://localhost:8080.
 |---|---|---|
 | GET | `/api/loan-offers` | List all offers |
 | GET | `/api/loan-offers?accountNumber=...&status=ACTIVE` | Filter offers |
-| POST | `/api/loan-offers/process` | Manually process active customers |
+| POST | `/api/loan-offers/process` | Manually process active customers |\n| GET | `/api/loan-recommendations/preview?accountNumber=...` | Preview the existing balance-band recommendation and its explanation (no offer is created) |
 | GET | `/api/health` | Application status |
 
 All endpoints under `/api/**` except `/api/health` require HTTP Basic admin authentication. Configure `ADMIN_USERNAME` and a unique `ADMIN_PASSWORD` of at least 16 characters. The API refuses to start without a valid admin password. Use HTTPS outside localhost.
@@ -105,3 +105,30 @@ Deploy the dashboard to GitHub Pages using `.github/workflows/deploy-dashboard.y
 
 ## Hosting and availability
 The dashboard can be hosted free on GitHub Pages. The Spring Boot API has a Render Free Docker blueprint (`render.yaml`); Render free services sleep after 15 minutes without inbound traffic and may take about a minute to wake. This is for testing/demo only, not guaranteed 24/7 service. Keep `SCHEDULER_ENABLED=false` and notifications disabled until Snowflake access, customer test data and notification behavior are validated. See [Free hosting deployment](docs/FREE-HOSTING-DEPLOYMENT.md).
+
+
+## DreamBank 360 evolution
+
+DreamBank 360 is being delivered incrementally on a feature branch so the existing `main` deployment and current database remain untouched until each phase is reviewed and verified.
+
+### Phase 1 — Explainable loan recommendation preview
+
+- Adds `GET /api/loan-recommendations/preview?accountNumber=...`.
+- Reads the customer from the existing `BANK_CUSTOMER_DATA` table.
+- Returns a stable rule code, recommended demo product, indicative amount/rate/tenure, and a plain-language explanation.
+- Preserves the existing balance thresholds and offer terms used by scheduled/manual offer generation.
+- Does not insert a loan offer, send a notification, or change any existing Snowflake table.
+- Unknown account numbers return HTTP 404; the endpoint is protected by the existing admin authentication policy.
+
+**Important:** The balance-band mapping is a portfolio demonstration rule only. It is not a credit score, affordability check, pre-approval, or lending decision. Real underwriting needs verified income, liabilities, repayment history, customer consent, applicable policy controls and appropriate review.
+
+### Planned phases
+
+1. **Foundation and controls:** security regression tests, request validation, API contract tests, safe database change process and operational correlation IDs.
+2. **Loan intelligence:** configurable policy rules, reason codes, customer-provided/verified affordability inputs and explainable decision history.
+3. **Loan lifecycle:** review, approval, acceptance, disbursement, repayment tracking, closure, expiry and rejection transitions.
+4. **Audit and notifications:** append-only operational audit records, consent-aware notification preferences and durable notification outbox/retry.
+5. **Scheduler operations:** run history, idempotent processing, lock strategy, failure recovery and dashboard visibility.
+6. **Customer experience and analytics:** customer self-service views, portfolio reporting and operational KPIs.
+
+Every schema addition will be additive and delivered as a reviewed migration. Existing tables and columns will not be renamed or dropped as part of this upgrade. New features remain disabled or preview-only until their configuration and tests are complete.
