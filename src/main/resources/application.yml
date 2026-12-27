@@ -42,6 +42,8 @@ app:
     ultramsg-token: ${ULTRAMSG_TOKEN:}
 
 logging:
+  pattern:
+    level: "%5p [corr:%X{correlationId}]"
   level:
     com.dreambank: INFO
     org.springframework.jdbc: WARN
