@@ -118,7 +118,7 @@ DreamBank 360 is being delivered incrementally on a feature branch so the existi
 - Returns a stable rule code, recommended demo product, indicative amount/rate/tenure, and a plain-language explanation.
 - Preserves the existing balance thresholds and offer terms used by scheduled/manual offer generation.
 - Does not insert a loan offer, send a notification, or change any existing Snowflake table.
-- Unknown account numbers return HTTP 404; the endpoint is protected by the existing admin authentication policy.
+- Unknown account numbers return HTTP 404; the endpoint is protected by the existing admin authentication policy.\n- API responses include an `X-Correlation-ID`; the same ID is added to application log context for request tracing.
 
 **Important:** The balance-band mapping is a portfolio demonstration rule only. It is not a credit score, affordability check, pre-approval, or lending decision. Real underwriting needs verified income, liabilities, repayment history, customer consent, applicable policy controls and appropriate review.
 
