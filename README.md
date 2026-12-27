@@ -36,7 +36,8 @@ The API listens on http://localhost:8080.
 |---|---|---|
 | GET | `/api/loan-offers` | List all offers |
 | GET | `/api/loan-offers?accountNumber=...&status=ACTIVE` | Filter offers |
-| POST | `/api/loan-offers/process` | Manually process active customers |\n| GET | `/api/loan-recommendations/preview?accountNumber=...` | Preview the existing balance-band recommendation and its explanation (no offer is created) |
+| POST | `/api/loan-offers/process` | Manually process active customers |
+| GET | `/api/loan-recommendations/preview?accountNumber=...` | Preview the existing balance-band recommendation and its explanation (no offer is created) |
 | GET | `/api/health` | Application status |
 
 All endpoints under `/api/**` except `/api/health` require HTTP Basic admin authentication. Configure `ADMIN_USERNAME` and a unique `ADMIN_PASSWORD` of at least 16 characters. The API refuses to start without a valid admin password. Use HTTPS outside localhost.
