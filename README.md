@@ -38,6 +38,10 @@ The API listens on http://localhost:8080.
 | GET | `/api/loan-offers?accountNumber=...&status=ACTIVE` | Filter offers |
 | POST | `/api/loan-offers/process` | Manually process active customers |
 | GET | `/api/loan-recommendations/preview?accountNumber=...` | Preview the existing balance-band recommendation and its explanation (no offer is created) |
+| POST | `/api/loan-applications` | Submit an application against an active offer |
+| GET | `/api/loan-applications?accountNumber=...` | List applications (optionally by account) |
+| POST | `/api/loan-applications/{applicationId}/decision` | Admin approves or rejects a submitted application |
+| POST | `/api/loan-applications/{applicationId}/accept` | Accept an approved application |
 | GET | `/api/health` | Application status |
 
 All endpoints under `/api/**` except `/api/health` require HTTP Basic admin authentication. Configure `ADMIN_USERNAME` and a unique `ADMIN_PASSWORD` of at least 16 characters. The API refuses to start without a valid admin password. Use HTTPS outside localhost.
@@ -58,7 +62,7 @@ The implementation expects the source project's tables and column names:
 
 The EMAIL_HISTORY insert deliberately retains the original Mule flow's positional six-value insert so it does not assume a timestamp column name.
 
-## Notification configuration
+## Loan application lifecycle (DreamBank 360 Phase 3)\n\nBefore using the new application endpoints, review and run `database/migrations/V001__loan_application_lifecycle.sql` in the configured Snowflake database/schema (defaults: `MYDATABASE.PUBLIC`). The migration creates only the new `LOAN_APPLICATIONS` table; it does not alter the existing customer, offer or email-history tables. The migration is manual and is not run automatically by application startup.\n\nLifecycle: `SUBMITTED` → `APPROVED` or `REJECTED`; an approved application can move to `ACCEPTED`. Rejection requires a reason. Decision updates use a conditional status update so an application cannot be decided twice from the same state. The requested amount must be positive and cannot exceed the active offer amount. One open application per offer is checked before insertion; because Snowflake standard-table uniqueness constraints are not enforced and the check/insert are separate statements, concurrent duplicate submissions still require a future idempotency/serialization control before production use.\n\nAll these endpoints currently use the existing admin-only HTTP Basic policy. This is an operations/demo workflow, not a customer self-service or actual funds-disbursement system.\n\n## Notification configuration
 Notifications are independently optional:
 - Email: set MAIL_ENABLED=true and MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM.
 - SNS SMS: set SNS_ENABLED=true, AWS_REGION and configure AWS credentials using the standard AWS environment/role provider chain. Do not commit credentials.
